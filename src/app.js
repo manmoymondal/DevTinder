@@ -16,6 +16,22 @@ app.post ('/user', (req,res)=>{
   res.send ("Data saved succesfully!");
 })
 
+
+// play with routes handler 
+
+app.use("/profile",
+
+  [(req,res,next)=>{
+  //res.send("this is the 1st profile page");
+  next();
+},
+(req,res)=>{
+  res.send("this is the 2nd profile page");
+}]
+
+
+)
+
 // Define a route for the root url (Request handler)
 // this is will respond to all GET requests to the / 
 app.use('/', (req, res) => {
