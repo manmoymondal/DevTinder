@@ -3,6 +3,9 @@ import express from 'express';
 const app = express();   // Create an instance of the Express application
 const port = 3000;
 
+import {adminAuth} from './middleware/auth.js';
+
+app.use('/user', adminAuth);
 
 
 // This will only handle GET requets top the /user route 
