@@ -8,32 +8,99 @@ const port = 3000;
 // Middleware so we can parse JSON bodies into js objects for every request 
 app.use(express.json());
 
+
 app.post("/signup",async(req,res)=>{
   // Creating a new instance of the User model
   // Use lowercase 'user' for the instance
     const user =  new User(req.body);
+    try{
+      await user.save();
+      res.send("User added succesfully");
+    }catch(err){
+      console.error("Error saving user:", err);
+       res.status(500).send("Error saving user");
+      }
+    })
+    connectDB()
+    .then(() => {
+    console.log("Connected to MongoDB");
+      app.listen(port, () => {
+      console.log(`DevTinder listening on port ${port}`);
+    });
+  })
+  .catch((err)=>{
+    console.log("Error connecting to MongoDB:", err);
+  });
+ 
 
+/*--Feed API- GET /feed- get all the users from the database----*/
+
+app.get("/feed", async (req,res)=>{
   try{
-  await user.save();
-  res.send("User added succesfully");
+    const users = await User.find({});      // if you want to filter by any particlaur field the pass that field in this {} like if you wbnat to find by emailID then just write {emailID: "example@example.com"}
+    res.send(users);
+
   }catch(err){
-    console.error("Error saving user:", err);
-    res.status(500).send("Error saving user");
+    res.status(400).send("something goes wrong");
+  }
+});
+
+/*---Delete data of the users---*/
+
+app.delete("/user",async(req,res)=>{
+  const userID = req.body.userID;    // this name userID in (req.body.userID) will be same as you will set up in your body of request ; if the names mismatch then this console.log(userID) will guve undefined .
+  try{
+    console.log(userID);
+    const user = await User.findByIdAndDelete(userID);
+    res.send("User deleted successfully");
+  }catch(err){
+    res.status(400).send("something goes wrong");
+  }
+});
+
+/*--Update data of users---*/
+
+app.patch("/user",async(req,res)=>{
+  const userID = req.body.userID;
+  const firstName = req.body.firstName;
+  const lastName = req.body.lastName;
+  // const body = req.body;
+  try{
+    console.log(userID);
+    console.log(lastName);
+    const user = await User.findByIdAndUpdate(userID, { firstName , lastName },{ returnDocument: 'before' });
+    console.log(user);
+    res.send("Update Successful...!!!");
+  }catch(err){
+    res.status(400).send("something goes wrong");
   }
 })
 
 
-connectDB()
- .then(() => {
-    console.log("Connected to MongoDB");
-      app.listen(port, () => {
-      console.log(`DevTinder listening on port ${port}`);
-});
- })
- .catch((err)=>{
-    console.log("Error connecting to MongoDB:", err);
- });
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /*
