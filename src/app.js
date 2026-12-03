@@ -5,19 +5,14 @@ import User from './models/user.js'
 const app = express();   // Create an instance of the Express application
 const port = 3000;
 
+// Middleware so we can parse JSON bodies into js objects for every request 
+app.use(express.json());
 
 app.post("/signup",async(req,res)=>{
   // Creating a new instance of the User model
   // Use lowercase 'user' for the instance
-    const user =  new User({
-      firstName:"manmoy1",
-       lastName:"mondal",
-       email:"manm23oy@example.com",
-       password:"password123",
-       age:25,
-        gender:"male"
-  });
-  
+    const user =  new User(req.body);
+
   try{
   await user.save();
   res.send("User added succesfully");
