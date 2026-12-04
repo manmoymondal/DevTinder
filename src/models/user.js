@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import validator from "validator";
 
 const userSchema = new mongoose.Schema({
   firstName: {
@@ -14,10 +15,22 @@ const userSchema = new mongoose.Schema({
     unique: true,
     lowercase: true,
     trim: true,
+    validate(value){
+
+      if(!validator.isEmail(value)){
+        throw new Error("Email is not valid");
+      }
+    }
   },
   password: {
     type: String,
-    required: true
+    required: true,
+    validate(value){
+
+      if(!validator.isStrongPassword(value)){
+        throw new Error("Password is not strong enough");
+      }
+    }
   },
   age:{
     type: Number,
@@ -34,7 +47,13 @@ const userSchema = new mongoose.Schema({
  },
   photoUrl:{
     type: String,
-    default: "https://kristalle.com/wp-content/uploads/2020/07/dummy-profile-pic-1.jpg"
+    default: "https://kristalle.com/wp-content/uploads/2020/07/dummy-profile-pic-1.jpg",
+    validate(value){
+
+      if(!validator.isURL(value)){
+        throw new Error("Photo URL is not valid");
+      }
+    }
  },
   about:{
     type: String,
