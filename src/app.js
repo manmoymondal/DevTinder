@@ -63,16 +63,16 @@ app.delete("/user",async(req,res)=>{
 app.patch("/user",async(req,res)=>{
   const userID = req.body.userID;
   const firstName = req.body.firstName;
-  const lastName = req.body.lastName;
+  const skills = req.body.skills;
   // const body = req.body;
   try{
     console.log(userID);
-    console.log(lastName);
-    const user = await User.findByIdAndUpdate(userID, { firstName , lastName },{ returnDocument: 'before' });
+    console.log(skills);
+    const user = await User.findByIdAndUpdate(userID, { firstName , skills },{ returnDocument: 'before' ,runValidators: true});
     console.log(user);
     res.send("Update Successful...!!!");
   }catch(err){
-    res.status(400).send("something goes wrong");
+    res.status(400).send("upadte fail"+ err.message);
   }
 })
 
