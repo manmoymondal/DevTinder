@@ -1,6 +1,8 @@
 import express from 'express';
 import connectDB from './conifg/database.js';
-import User from './models/user.js'
+import User from './models/user.js';
+import validateSignupData from './utlis/validation.js';
+import bcrypt from 'bcrypt';
 
 const app = express();   // Create an instance of the Express application
 const port = 3000;
@@ -9,10 +11,26 @@ const port = 3000;
 app.use(express.json());
 
 
+
+/*-----------SignUP API------------*/
+
 app.post("/signup",async(req,res)=>{
-  // Creating a new instance of the User model
-  // Use lowercase 'user' for the instance
-    const user =  new User(req.body);
+  //valiadate the signup data
+  try{
+    validateSignupData(req);
+  }catch(err){
+    return res.status(400).send(err.message);
+  }
+
+  //Encrypt the passwrod before saving it to the database(you can use bcryptjs or any other library fro this purpose)
+   const {firstName, lastName, email, password}=req.body;
+   
+   const passwordHash = await bcrypt.hash(password,10); // 10 is the numbner of salt rounds fro the hashing algorithm. It determines how many times the hashing algorthim will be applied to the password. A higher number of salt rounds increases the security of the hashed password but also increases the time it takes to hash the password. 10 is a commnly used value that provides a goood balance between security and perforance.
+   console.log(passwordHash);
+
+
+  // Creating a new instance of the User model(Use lowercase 'user' for the instance)
+    const user =  new User({firstName,lastName,email,password:passwordHash});
     try{
       await user.save();
       res.send("User added succesfully");
@@ -33,7 +51,7 @@ app.post("/signup",async(req,res)=>{
   });
  
 
-/*--Feed API- GET /feed- get all the users from the database----*/
+/*-----Feed API- GET /feed- get all the users from the database-----*/
 
 app.get("/feed", async (req,res)=>{
   try{
@@ -45,7 +63,7 @@ app.get("/feed", async (req,res)=>{
   }
 });
 
-/*---Delete data of the users---*/
+/*------Delete data of the users------*/
 
 app.delete("/user",async(req,res)=>{
   const userID = req.body.userID;    // this name userID in (req.body.userID) will be same as you will set up in your body of request ; if the names mismatch then this console.log(userID) will guve undefined .
@@ -58,7 +76,7 @@ app.delete("/user",async(req,res)=>{
   }
 });
 
-/*--Update data of users---*/
+/*------Update data of users-------*/
 
 app.patch("/user/:userID",async(req,res)=>{
   const userID = req.params?.userID;

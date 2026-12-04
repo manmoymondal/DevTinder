@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
   },
   lastName: {
     type: String,
+    required: true
   },
   email: {
     type: String,
@@ -25,13 +26,13 @@ const userSchema = new mongoose.Schema({
   password: {
     type: String,
     required: true,
-    validate(value){
+    //validate(value){
 
-      if(!validator.isStrongPassword(value)){
-        throw new Error("Password is not strong enough");
-      }
-    }
-  },
+     // if(!validator.isStrongPassword(value)){
+        //throw new Error("Password is not strong enough");
+      //}
+    },
+  
   age:{
     type: Number,
     min: 18,
