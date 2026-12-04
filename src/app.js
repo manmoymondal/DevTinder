@@ -3,12 +3,17 @@ import connectDB from './conifg/database.js';
 import User from './models/user.js';
 import validateSignupData from './utlis/validation.js';
 import bcrypt from 'bcrypt';
+import cookieParser from 'cookie-parser';
+import jwt from 'jsonwebtoken';
+import userAuth from './middleware/auth.js';
 
 const app = express();   // Create an instance of the Express application
 const port = 3000;
 
 // Middleware so we can parse JSON bodies into js objects for every request 
 app.use(express.json());
+// Middleware to parse cookies from incoming requests
+app.use(cookieParser());
 
 
 
@@ -68,12 +73,34 @@ app.post("/login",async(req,res)=>{
       throw new Error("Invalid Credentials");
     }
     else{
+      // Create a JWT token
+
+      const token = jwt.sign({ _id: user._id }, "DEV@Tinder$790", { expiresIn: '1d' });
+
+      //  Add the token to cookie --> Send the cookie to the user in  the response header --> User will store the cookie in the browser and send it back to the server with every subsequent request --> Server will verify the token in the cookie to authenticate the user.
+      res.cookie("token", token,{expires: new Date(Date.now() + 24 * 60 *60 *1000)});
+
+
+      console.log(res.getHeaders());
       res.send("Login successful!!!");
     }
   }catch(err){
     res.status(400).send("Error logging in:" + err.message);
   }
 });
+
+
+/*-----------Profile API------------*/
+
+app.get("/profile",userAuth,async(req,res)=>{
+  try{
+  const user = req.user;
+  res.send(user);
+  }catch(err){
+    res.status(400).send("Error fetching profile:"+ err.message);
+  }
+})
+
 
 
 /*-----Feed API- GET /feed- get all the users from the database-----*/
@@ -122,8 +149,14 @@ app.patch("/user/:userID",async(req,res)=>{
   }
 })
 
+/*---------------Send Connection Requests--------------*/
 
+app.post("/sendConnectionRequest", userAuth, async(req,res)=>{
+  const user = req.user;
 
+  res.send(user.firstName + " sent the request ");
+
+})
 
 
 
