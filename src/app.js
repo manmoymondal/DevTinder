@@ -60,15 +60,18 @@ app.delete("/user",async(req,res)=>{
 
 /*--Update data of users---*/
 
-app.patch("/user",async(req,res)=>{
-  const userID = req.body.userID;
-  const firstName = req.body.firstName;
-  const skills = req.body.skills;
-  // const body = req.body;
+app.patch("/user/:userID",async(req,res)=>{
+  const userID = req.params?.userID;
+  const data = req.body;
   try{
-    console.log(userID);
-    console.log(skills);
-    const user = await User.findByIdAndUpdate(userID, { firstName , skills },{ returnDocument: 'before' ,runValidators: true});
+    const ALLOWED_UPDATES = ["photoUrl","about","gender","age","skills"];
+    const isUpdateAllowed = Object.keys(data).every((key)=> ALLOWED_UPDATES.includes(key));
+
+    if(!isUpdateAllowed){
+      return res.status(400).send("Invalid update fields");
+    }
+
+    const user = await User.findByIdAndUpdate(userID, data,{ returnDocument: 'before' ,runValidators: true});
     console.log(user);
     res.send("Update Successful...!!!");
   }catch(err){
