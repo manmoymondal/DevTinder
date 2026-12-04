@@ -50,6 +50,31 @@ app.post("/signup",async(req,res)=>{
     console.log("Error connecting to MongoDB:", err);
   });
  
+/*-----------Login API------------*/
+
+app.post("/login",async(req,res)=>{
+  try{
+    const {email,password} = req.body;
+
+    //First check if the user with the provided email even exists in the database or not.
+    const user = await User.findOne({email});
+    if(!user){
+      throw new Error("Invalid Credentials");
+    }
+
+    // Now if and only if  email exits in the database then check the password provided by the user with the password stored in the database fro that particular user. if the password does not match then throw an error otherwise send a succes message to the user that login is successful.
+    const isPasswordMatch = await bcrypt.compare(password,user.password);
+    if(!isPasswordMatch){
+      throw new Error("Invalid Credentials");
+    }
+    else{
+      res.send("Login successful!!!");
+    }
+  }catch(err){
+    res.status(400).send("Error logging in:" + err.message);
+  }
+});
+
 
 /*-----Feed API- GET /feed- get all the users from the database-----*/
 
