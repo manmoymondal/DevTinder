@@ -68,14 +68,14 @@ app.post("/login",async(req,res)=>{
     }
 
     // Now if and only if  email exits in the database then check the password provided by the user with the password stored in the database fro that particular user. if the password does not match then throw an error otherwise send a succes message to the user that login is successful.
-    const isPasswordMatch = await bcrypt.compare(password,user.password);
+    const isPasswordMatch = await user.validatePassword(password);
     if(!isPasswordMatch){
       throw new Error("Invalid Credentials");
     }
     else{
       // Create a JWT token
 
-      const token = jwt.sign({ _id: user._id }, "DEV@Tinder$790", { expiresIn: '1d' });
+      const token = await user.getJWT();
 
       //  Add the token to cookie --> Send the cookie to the user in  the response header --> User will store the cookie in the browser and send it back to the server with every subsequent request --> Server will verify the token in the cookie to authenticate the user.
       res.cookie("token", token,{expires: new Date(Date.now() + 24 * 60 *60 *1000)});

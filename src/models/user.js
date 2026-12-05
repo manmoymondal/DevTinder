@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 import validator from "validator";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 const userSchema = new mongoose.Schema({
   firstName: {
@@ -67,6 +69,18 @@ const userSchema = new mongoose.Schema({
   timestamps: true
 });
 
-const User = mongoose.model("user", userSchema);
+userSchema.methods.getJWT = async function(){
+  const user = this;
+   const token = jwt.sign({ _id: user._id }, "DEV@Tinder$790", { expiresIn: '1d' });
+   return token;
+};
 
-export default User;
+userSchema.methods.validatePassword = async function(passwordInputByUser){
+  const user = this;
+  const passwordHash = user.password;
+
+  const isPasswordValid = await bcrypt.compare(passwordInputByUser,passwordHash);
+  
+  return isPasswordValid
+}
+export default mongoose.model("User",userSchema);
