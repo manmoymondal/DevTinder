@@ -81,6 +81,4 @@ authRouter.post("/logout",async(req,res)=>{
 
 
 
-
-
 export default authRouter;

@@ -22,4 +22,16 @@ import validator from "validator";
    // }
 };
 
+
+const   validateEditProfileData = (req) => {
+    const allowedEditFields =["firstName","lastName","age","gender","about"];
+
+    const isEditAllowed = Object.keys(req.body).every((field)=>allowedEditFields.includes(field));
+    
+    return isEditAllowed;
+}
+
+export { validateEditProfileData };
 export default validateSignupData;
+
+
