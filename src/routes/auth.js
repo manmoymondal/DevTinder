@@ -2,7 +2,7 @@ import express from "express";
 import validateSignupData from '../utlis/validation.js';
 import bcrypt from 'bcrypt';
 import User from '../models/user.js';
-import connectDB from '../conifg/database.js';
+
 
 const authRouter = express.Router();
 
@@ -34,9 +34,9 @@ authRouter.post("/signup",async(req,res)=>{
        res.status(500).send("Error saving user");
       }
     })
-  
 
-  /*-----------Login API------------*/
+  
+/*-----------Login API------------*/
 
 authRouter.post("/login",async(req,res)=>{
   try{
@@ -62,13 +62,25 @@ authRouter.post("/login",async(req,res)=>{
       res.cookie("token", token,{expires: new Date(Date.now() + 24 * 60 *60 *1000)});
 
 
-      console.log(res.getHeaders());
+      //console.log(res.getHeaders());
       res.send("Login successful!!!");
     }
   }catch(err){
     res.status(400).send("Error logging in:" + err.message);
   }
 });
+
+/*-------------LogOut API------------*/
+
+authRouter.post("/logout",async(req,res)=>{
+    res.cookie("token",null,{expires: new Date(Date.now())});
+    res.send("Logout Successful!!!");
+
+    //You can do a lot of more cleanup opetaion in logout in production level
+});
+
+
+
 
 
 export default authRouter;
