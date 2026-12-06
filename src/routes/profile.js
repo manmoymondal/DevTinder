@@ -77,6 +77,7 @@ profileRouter.patch("/password",userAuth,async(req, res)=>{
      user.password = await bcrypt.hash(newPassword,10);
      await user.save();
 
+     // Clear the cookie and force re-login
      res.clearCookie("token");
 
      res.send("Password updated successfully! Please log in again.");;
