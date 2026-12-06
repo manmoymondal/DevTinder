@@ -22,7 +22,7 @@ app.get("/", (req, res) => {
 
 app.use("/", authRouter);
 app.use("/profile", profileRouter);
-app.use("/", requestRouter);
+app.use("/request", requestRouter);
 
 app.use((req,res)=>{
   res.status(404).json({message: "Route not found"});

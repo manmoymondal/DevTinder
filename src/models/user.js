@@ -42,6 +42,10 @@ const userSchema = new mongoose.Schema({
   },
   gender:{
     type: String,
+    enum: {
+      values: ["male","female","othres"],
+      message: `{value} is not a valid gender`,
+    },
     validate(value){                          // This is a custom validator function to check  if the gender valid or not. If the value is not valid thenn it will throw an error and the data will not be saved in databse.
       if(!["male","female","others"].includes(value)){
         throw new Error("Gender is not valid ");
