@@ -81,6 +81,6 @@ userSchema.methods.validatePassword = async function(passwordInputByUser){
 
   const isPasswordValid = await bcrypt.compare(passwordInputByUser,passwordHash);
   
-  return isPasswordValid
+  return isPasswordValid;
 }
 export default mongoose.model("User",userSchema);
