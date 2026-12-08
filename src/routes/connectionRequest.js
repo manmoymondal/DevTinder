@@ -30,10 +30,10 @@ requestRouter.post("/send/:status/:touserId", userAuth, async(req,res)=>{
     }
 
     // We can't allow a user to send request to himself 
-    /*
+    
     if(fromUserId.toString()===toUserId.toString()){
       return res.status(400).send("not Valid")};
-      */
+      
 
     //Check if there is an exiting connectionRequest and also check if reciver in previous connection request try to send a request to sender in previour request
     const existingConnectionRequest = await ConnectionRequest.findOne({
@@ -60,6 +60,39 @@ requestRouter.post("/send/:status/:touserId", userAuth, async(req,res)=>{
   }
 });
 
+
+/*-------------Review Connection Request--------------*/
+
+requestRouter.post("/review/:status/:requestId",userAuth,async(req,res)=>{
+  try{
+    const loggedInUser = req.user;
+    const { status, requestId} = req.params;
+
+    const allowedStatus = ["accepted","rejected"];
+    if(!allowedStatus.includes(status)){
+      return res.status(400).json({message:"Invalid Status type: " + status});
+    }
+
+    const connectionRequest = await connectionRequest.findOne({
+      _id: requestId,
+      toUserId: loggedInUser._id,
+      status: "interested"
+    });
+    if(!connectionRequest){
+      return res.status(404).json({message:"Connection Request not found !"});l
+    }
+
+    connectionRequest.status = status;
+
+    const data = await connectionRequest.save();
+
+    res.json({message:"conncetion request is"+status , data});
+
+  }catch(err){
+    res.status(400).send("ERROR: "+err.message);
+  }
+
+})
 export default requestRouter;
 
 
