@@ -15,6 +15,7 @@ app.use(cookieParser());
 import authRouter from  './routes/auth.js';
 import profileRouter  from './routes/profile.js';
 import requestRouter from './routes/connectionRequest.js';
+import userRouter  from './routes/user.js';
 
 app.get("/", (req, res) => {
   res.send("Home page");
@@ -23,6 +24,7 @@ app.get("/", (req, res) => {
 app.use("/", authRouter);
 app.use("/profile", profileRouter);
 app.use("/request", requestRouter);
+app.use("/user", userRouter);
 
 app.use((req,res)=>{
   res.status(404).json({message: "Route not found"});

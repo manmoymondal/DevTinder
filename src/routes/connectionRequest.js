@@ -67,32 +67,36 @@ requestRouter.post("/review/:status/:requestId",userAuth,async(req,res)=>{
   try{
     const loggedInUser = req.user;
     const { status, requestId} = req.params;
-
+    
+    // Validate the  status in API body (security)
     const allowedStatus = ["accepted","rejected"];
     if(!allowedStatus.includes(status)){
       return res.status(400).json({message:"Invalid Status type: " + status});
     }
-
+    
+    // Valiadte the request by ID + addressed to me + still interested
     const connectionRequest = await ConnectionRequest.findOne({
-      fromUserId: requestId,
+      _id: requestId,
       toUserId: loggedInUser._id,
       status: "interested"
     });
     if(!connectionRequest){
       return res.status(404).json({message:"Connection Request not found !"});
     }
-
+     
+    // update the status in DB
     connectionRequest.status = status;
 
     const data = await connectionRequest.save();
 
+    // Send response back
     res.json({message:"conncetion request is"+status , data});
-
   }catch(err){
     res.status(400).send("ERROR: "+err.message);
   }
-
 })
+
+
 export default requestRouter;
 
 
