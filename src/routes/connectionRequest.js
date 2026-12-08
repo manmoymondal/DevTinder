@@ -73,13 +73,13 @@ requestRouter.post("/review/:status/:requestId",userAuth,async(req,res)=>{
       return res.status(400).json({message:"Invalid Status type: " + status});
     }
 
-    const connectionRequest = await connectionRequest.findOne({
-      _id: requestId,
+    const connectionRequest = await ConnectionRequest.findOne({
+      fromUserId: requestId,
       toUserId: loggedInUser._id,
       status: "interested"
     });
     if(!connectionRequest){
-      return res.status(404).json({message:"Connection Request not found !"});l
+      return res.status(404).json({message:"Connection Request not found !"});
     }
 
     connectionRequest.status = status;
