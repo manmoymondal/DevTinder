@@ -60,7 +60,6 @@ MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_secret_key
 ```
 
-Later you'll also add keys for Amazon SES, Razorpay, GitHub OAuth, and Redis.
 
 ### Run the app
 

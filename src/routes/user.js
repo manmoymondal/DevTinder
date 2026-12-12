@@ -46,7 +46,7 @@ userRouter.get("/connections",userAuth,async(req,res)=>{
     });
 
 
-        res.json(data);
+        res.json({data});
     }catch(err){
         res.status(400).send("ERROR: "+err.message);
     }
