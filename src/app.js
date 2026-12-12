@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from 'express';
 import connectDB from './conifg/database.js';
 import cookieParser from 'cookie-parser';

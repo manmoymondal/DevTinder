@@ -1,6 +1,6 @@
 import express from "express";
 import userAuth from '../middleware/auth.js';
-import  { validateEditProfileData }  from '../utlis/validation.js';
+import  { validateEditProfileData }  from '../utils/validation.js';
 const profileRouter = express.Router();
 import validator from 'validator';
 import bcrypt from 'bcrypt';

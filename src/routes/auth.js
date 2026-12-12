@@ -1,7 +1,8 @@
 import express from "express";
-import validateSignupData from '../utlis/validation.js';
+import validateSignupData from '../utils/validation.js';
 import bcrypt from 'bcrypt';
 import User from '../models/user.js';
+import sendEmail from "../utils/sendEmail.js";
 
 
 const authRouter = express.Router();
@@ -9,34 +10,42 @@ const authRouter = express.Router();
 
 /*-----------SignUP API------------*/
 
-authRouter.post("/signup",async(req,res)=>{
-  //valiadate the signup data
-  try{
+authRouter.post("/signup", async (req, res) => {
+  // validate the signup data
+  try {
     validateSignupData(req);
-  }catch(err){
+  } catch (err) {
     return res.status(400).send(err.message);
   }
 
-  
+  const { firstName, lastName, email, password } = req.body;
 
-  //Encrypt the passwrod before saving it to the database(you can use bcryptjs or any other library fro this purpose)
-   const {firstName, lastName, email, password}=req.body;
+  // encrypt the password before saving it
+  const passwordHash = await bcrypt.hash(password, 10);
 
-   
-   const passwordHash = await bcrypt.hash(password,10); // 10 is the numbner of salt rounds fro the hashing algorithm. It determines how many times the hashing algorthim will be applied to the password. A higher number of salt rounds increases the security of the hashed password but also increases the time it takes to hash the password. 10 is a commnly used value that provides a goood balance between security and perforance.
-   
+  const user = new User({ firstName, lastName, email, password: passwordHash });
 
-  // Creating a new instance of the User model(Use lowercase 'user' for the instance)
-    const user =  new User({firstName,lastName,email,password:passwordHash});
-    try{
-      await user.save();
-      res.send("User added succesfully");
-    }catch(err){
-      console.error("Error saving user:", err);
-       res.status(500).send("Error saving user");
-      }
-    })
+  try {
+    await user.save();
+  } catch (err) {
+    console.error("Error saving user:", err);
+    return res.status(500).send("Error saving user");
+  }
 
+  // send the welcome email; a failure here must not break signup
+  try {
+    await sendEmail(
+      user.email,
+      "Welcome to MergeMates!",
+      `<h2>Hi ${user.firstName}, welcome aboard 👋</h2>
+       <p>Complete your profile and start connecting with developers.</p>`
+    );
+  } catch (err) {
+    console.error("Welcome email failed:", err.message);
+  }
+
+  res.send("User added successfully");
+});
   
 /*-----------Login API------------*/
 
