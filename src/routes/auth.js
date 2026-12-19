@@ -37,7 +37,7 @@ authRouter.post("/signup", async (req, res) => {
     await sendEmail(
       user.email,
       "Welcome to MergeMates!",
-      `<h2>Hi ${user.firstName}, welcome aboard 👋</h2>
+      `<h2>Hi ${user.firstName}, welcome aboard </h2>
        <p>Complete your profile and start connecting with developers.</p>`
     );
   } catch (err) {

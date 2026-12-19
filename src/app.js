@@ -2,10 +2,11 @@ import "dotenv/config";
 import express from 'express';
 import connectDB from './conifg/database.js';
 import cookieParser from 'cookie-parser';
+import 'dotenv/config';
 
 
 const app = express();   // Create an instance of the Express application
-const port = 3000;
+
 
 // Middleware so we can parse JSON bodies into js objects for every request 
 app.use(express.json());
@@ -34,8 +35,8 @@ app.use((req,res)=>{
 connectDB()
    .then(()=>{
     console.log("Database connection established....");
-    app.listen(port ,()=>{
-      console.log(`Server is successfully listening on ${port}`);
+    app.listen(process.env.PORT ,()=>{
+      console.log(`Server is successfully listening on port ${process.env.PORT}`);
     });
    })
    .catch((err)=>{
